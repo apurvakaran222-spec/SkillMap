@@ -1,0 +1,6 @@
+{
+  "name": "SkillMap",
+  "description": "An interactive skill-to-career mapping guide designed for Indian students to discover their paths and roadmaps based on their interests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

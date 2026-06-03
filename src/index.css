@@ -1,0 +1,134 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  
+  --color-bg-beige: #F5E6D3;
+  --color-card-cream: #FFF8F0;
+  --color-text-brown: #4A2C2A;
+  --color-accent-pink: #D8A7B1;
+  --color-accent-pink-dark: #C28E99;
+}
+
+body {
+  background-color: var(--color-bg-beige);
+  color: var(--color-text-brown);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+/* Custom styles for Artistic Flair theme */
+.serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.sans {
+  font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* Global H2 headings styling */
+h2, .serif-h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #3B2314 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+  text-shadow: 0 2px 10px rgba(59, 35, 20, 0.12), 0 0 16px rgba(122, 78, 75, 0.08);
+  transition: all 0.3s ease-in-out;
+}
+
+.dark h2, .dark .serif-h2 {
+  color: #F3D1B5 !important;
+  text-shadow: 0 4px 20px rgba(243, 209, 181, 0.15), 0 0 24px rgba(229, 188, 197, 0.12);
+}
+
+/* For H2 that acts as section anchors, add a slight letter-spacing and strong baseline styling */
+h2 {
+  line-height: 1.25;
+}
+
+/* Global H3 headings styling (Slightly lighter than H2 but highly visible with improved hierarchy) */
+h3 {
+  font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+  color: #5C3A21 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.015em !important;
+  text-shadow: 0 1px 8px rgba(92, 58, 33, 0.05);
+  transition: all 0.3s ease-in-out;
+}
+
+.dark h3 {
+  color: #E6D4C5 !important;
+  text-shadow: 0 2px 14px rgba(230, 212, 197, 0.08);
+}
+
+/* Smooth hover animations for clickable headings or headings inside hoverable components like buttons and cards */
+h2.cursor-pointer:hover,
+a:hover h2,
+button:hover h2,
+.group:hover h2 {
+  color: #4A2C2A !important;
+  text-shadow: 0 2px 14px rgba(59, 35, 20, 0.22), 0 0 20px rgba(216, 167, 177, 0.2);
+}
+
+.dark h2.cursor-pointer:hover,
+.dark a:hover h2,
+.dark button:hover h2,
+.dark .group:hover h2 {
+  color: #FFFDFB !important;
+  text-shadow: 0 4px 24px rgba(245, 230, 211, 0.25), 0 0 32px rgba(229, 188, 197, 0.35);
+}
+
+h3.cursor-pointer:hover,
+a:hover h3,
+button:hover h3,
+.group:hover h3 {
+  color: #3B2314 !important;
+  text-shadow: 0 1px 12px rgba(59, 35, 20, 0.18);
+}
+
+.dark h3.cursor-pointer:hover,
+.dark a:hover h3,
+.dark button:hover h3,
+.dark .group:hover h3 {
+  color: #FFF8F0 !important;
+  text-shadow: 0 2px 18px rgba(230, 212, 197, 0.22);
+}
+
+.skill-card-hover {
+  transition: all 0.2s ease-in-out;
+}
+.skill-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(122, 78, 75, 0.08);
+}
+
+.accent-bg {
+  background-color: #D8A7B1;
+}
+
+.accent-text {
+  color: #D8A7B1;
+}
+
+.glass-effect {
+  background: rgba(255, 248, 240, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.dark .glass-effect {
+  background: rgba(42, 27, 20, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+/* Custom styles for aesthetic elements */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+
