@@ -22,6 +22,28 @@ export default function App() {
   const [selectedCareer, setSelectedCareer] = useState<Career | null>(null);
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+  const [highlightResults, setHighlightResults] = useState<boolean>(false);
+
+  const handleSearchSubmit = (query: string) => {
+    // 1. Instantly show results
+    setSearchQuery(query);
+    // 2. Clear selected skill IDs when doing a direct search to reveal search results
+    setSelectedSkillIds([]);
+
+    // 3. Highlight results section briefly with a beautiful glow
+    setHighlightResults(true);
+    setTimeout(() => {
+      setHighlightResults(false);
+    }, 1500);
+
+    // 4. Smoothly scroll to the results display section
+    setTimeout(() => {
+      const element = document.getElementById("careers-display-section");
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 100);
+  };
 
   // Persistence for Theme
   useEffect(() => {
@@ -54,11 +76,22 @@ export default function App() {
       if (selectedSkillIds.includes(skillId)) {
         setSelectedSkillIds(selectedSkillIds.filter((id) => id !== skillId));
       } else {
+        const updated = [...selectedSkillIds, skillId];
         if (selectedSkillIds.length < 2) {
-          setSelectedSkillIds([...selectedSkillIds, skillId]);
+          setSelectedSkillIds(updated);
         } else {
           // If already 2, replace the oldest one
           setSelectedSkillIds([selectedSkillIds[1], skillId]);
+        }
+        
+        // If 2 skills are selected, auto-scroll to the careers grid so details are shown nicely!
+        if (updated.length === 2 && !selectedSkillIds.includes(skillId)) {
+          setTimeout(() => {
+            const careerGrid = document.getElementById("careers-display-section");
+            if (careerGrid) {
+              careerGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }, 100);
         }
       }
     } else {
@@ -282,6 +315,7 @@ export default function App() {
         donoPasandHai={donoPasandHai}
         setDonoPasandHai={toggleDonoPasandHai}
         trendingSearches={trendingKeywords}
+        onSearchSubmit={handleSearchSubmit}
       />
   
       {/* Main Grid Content */}
@@ -325,13 +359,22 @@ export default function App() {
         </div>
   
         {/* Section divider to Careers */}
-        <div id="careers-display-section" className="mt-14 scroll-mt-6 border-t border-amber-900/10 dark:border-amber-100/10 pt-10">
+        <div 
+          id="careers-display-section" 
+          className={`mt-14 scroll-mt-24 border-t border-amber-900/10 dark:border-amber-100/10 pt-10 rounded-3xl px-4 md:px-6 transition-all duration-1000 ease-out ${
+            highlightResults 
+              ? darkMode
+                ? "bg-[#352219] ring-1 ring-amber-500/30 shadow-[0_0_35px_rgba(243,209,181,0.18)]"
+                : "bg-[#FFFBF6] ring-1 ring-amber-900/10 shadow-[0_4px_30px_rgba(59,35,20,0.06)]"
+              : "bg-transparent border-transparent"
+          }`}
+        >
           
           {/* Section banner */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div className="space-y-1.5 flex flex-col items-start text-left">
               <div className="flex items-center gap-2">
-                <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${darkMode ? "bg-amber-950/50 text-amber-200" : "bg-amber-100/60 text-[#7A4E4B]"}`}>
+                <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${darkMode ? "bg-amber-950/50 text-amber-200" : "bg-amber-150 bg-amber-100/60 text-[#7A4E4B]"}`}>
                   Step 2
                 </span>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C3A21] dark:text-[#E6D4C5]">Discovered pathways matching query</h3>
@@ -359,56 +402,67 @@ export default function App() {
             )}
           </div>
   
-          {/* Prompt guidance if no skills selected */}
-          {selectedSkillIds.length === 0 && !searchQuery ? (
-            <div className={`p-12 text-center rounded-3xl border border-dashed transition-colors duration-300 ${darkMode ? "bg-[#251A13] border-amber-900/30 text-stone-300/60" : "bg-[#FFF9F2] border-amber-900/10 text-neutral-400"}`}>
-              <HelpCircle className="w-12 h-12 mx-auto mb-4 opacity-70 text-[#D8A7B1]" />
-              <h4 className="text-base font-bold mb-1">
-                No career paths selected yet
-              </h4>
-              <p className="text-xs md:text-sm max-w-lg mx-auto leading-relaxed">
-                Select any of the 16 skills in the grid above (such as Design & Art, Tech & Coding, or Sports) to instantly unlock and explore matching career options built for you!
-              </p>
-            </div>
-          ) : shownCareers.length === 0 ? (
-            <div className={`p-10 text-center rounded-3xl ${darkMode ? "bg-amber-950/20 text-neutral-300" : "bg-[#FFF8F0] text-stone-500"}`}>
-              <Info className="w-10 h-10 mx-auto mb-3 text-red-400" />
-              <h4 className="font-bold text-sm">No matching career paths found</h4>
-              <p className="text-xs mt-1">We couldn't find matches for your current search. Try typing a different skill or role title!</p>
-            </div>
-          ) : (
-            /* Careers Grid Display */
-            <div className="space-y-6">
-              {donoPasandHai && selectedSkillIds.length === 2 && (
-                <div className={`p-4 rounded-xl text-xs flex gap-2 items-center leading-relaxed text-left ${darkMode ? "bg-[#3D261C] text-amber-200 border border-amber-900/30" : "bg-[#FFF9F2] text-[#4A2C2A] border border-[#D8A7B1]/30"}`}>
-                  <Sparkles className="w-4 h-4 shrink-0 text-pink-500 fill-pink-500 animate-spin" />
-                  <span>
-                    🌟 <strong>Tip:</strong> Careers that successfully sit at the intersection of both selected skills are highlighted with a <strong>Perfect Combo Match!</strong> gold badge.
-                  </span>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${searchQuery}-${selectedSkillIds.join(",")}`}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="w-full"
+            >
+              {/* Prompt guidance if no skills selected */}
+              {selectedSkillIds.length === 0 && !searchQuery ? (
+                <div className={`p-12 text-center rounded-3xl border border-dashed transition-colors duration-300 ${darkMode ? "bg-[#251A13] border-amber-900/30 text-stone-300/60" : "bg-[#FFF9F2] border-amber-900/10 text-neutral-400"}`}>
+                  <HelpCircle className="w-12 h-12 mx-auto mb-4 opacity-70 text-[#D8A7B1]" />
+                  <h4 className="text-base font-bold mb-1">
+                    No career paths selected yet
+                  </h4>
+                  <p className="text-xs md:text-sm max-w-lg mx-auto leading-relaxed">
+                    Select any of the 16 skills in the grid above (such as Design & Art, Tech & Coding, or Sports) to instantly unlock and explore matching career options built for you!
+                  </p>
+                </div>
+              ) : shownCareers.length === 0 ? (
+                <div className={`p-10 text-center rounded-3xl ${darkMode ? "bg-amber-950/20 text-neutral-300" : "bg-[#FFF8F0] text-stone-500"} border border-red-500/10 shadow-sm`}>
+                  <Info className="w-10 h-10 mx-auto mb-3 text-red-400" />
+                  <h4 className="font-bold text-sm">No matching career paths found</h4>
+                  <p className="text-xs mt-1">We couldn't find matches for your current search. Try typing a different skill or role title!</p>
+                </div>
+              ) : (
+                /* Careers Grid Display */
+                <div className="space-y-6">
+                  {donoPasandHai && selectedSkillIds.length === 2 && (
+                    <div className={`p-4 rounded-xl text-xs flex gap-2 items-center leading-relaxed text-left ${darkMode ? "bg-[#3D261C] text-amber-200 border border-amber-900/30" : "bg-[#FFF9F2] text-[#4A2C2A] border border-[#D8A7B1]/30"}`}>
+                      <Sparkles className="w-4 h-4 shrink-0 text-pink-500 fill-pink-500 animate-spin" />
+                      <span>
+                        🌟 <strong>Tip:</strong> Careers that successfully sit at the intersection of both selected skills are highlighted with a <strong>Perfect Combo Match!</strong> gold badge.
+                      </span>
+                    </div>
+                  )}
+      
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    {shownCareers.map(({ career, isPerfectIntersection }) => (
+                      <div key={career.id} className="relative">
+                        {/* Perfect intersection golden ribbon overlay */}
+                        {isPerfectIntersection && (
+                          <div className="absolute -top-3.5 left-4 z-10 bg-amber-500 text-white text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-sm flex items-center gap-1 border border-white">
+                            <Sparkles className="w-2.5 h-2.5 fill-white" />
+                            <span>Perfect Combo Match! 🌟</span>
+                          </div>
+                        )}
+                        <CareerCard
+                          career={career}
+                          onExplore={() => setSelectedCareer(career)}
+                          onShare={(e) => copyShareText(career, e)}
+                          darkMode={darkMode}
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
-  
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                {shownCareers.map(({ career, isPerfectIntersection }) => (
-                  <div key={career.id} className="relative">
-                    {/* Perfect intersection golden ribbon overlay */}
-                    {isPerfectIntersection && (
-                      <div className="absolute -top-3.5 left-4 z-10 bg-amber-500 text-white text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-sm flex items-center gap-1 border border-white">
-                        <Sparkles className="w-2.5 h-2.5 fill-white" />
-                        <span>Perfect Combo Match! 🌟</span>
-                      </div>
-                    )}
-                    <CareerCard
-                      career={career}
-                      onExplore={() => setSelectedCareer(career)}
-                      onShare={(e) => copyShareText(career, e)}
-                      darkMode={darkMode}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </main>
   

@@ -9,6 +9,7 @@ interface HeaderProps {
   donoPasandHai: boolean;
   setDonoPasandHai: (val: boolean) => void;
   trendingSearches: string[];
+  onSearchSubmit?: (val: string) => void;
 }
 
 export default function Header({
@@ -19,6 +20,7 @@ export default function Header({
   donoPasandHai,
   setDonoPasandHai,
   trendingSearches,
+  onSearchSubmit,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -145,7 +147,15 @@ export default function Header({
         </div>
 
         {/* Dynamic Search Bar Component */}
-        <div className="mt-8 w-full max-w-xl relative flex justify-center">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (onSearchSubmit) {
+              onSearchSubmit(searchQuery);
+            }
+          }}
+          className="mt-8 w-full max-w-xl relative flex justify-center"
+        >
           <div className="relative shadow-md rounded-2xl w-full select-none">
             <input
               type="text"
@@ -158,19 +168,24 @@ export default function Header({
                   : "bg-[#FFF8F0] text-[#4A2C2A] placeholder-stone-400 border-[#4A2C2A]/10"
               }`}
             />
-            <div className="absolute left-4 top-1/2 -translate-y-1/2">
+            <button
+              type="submit"
+              className="absolute left-4 top-1/2 -translate-y-1/2 bg-transparent border-none p-0 focus:outline-none cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+              aria-label="Submit search query"
+            >
               <Search className="w-5 h-5 text-accent-pink" />
-            </div>
+            </button>
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#D8A7B1] hover:text-[#4A2C2A] dark:hover:text-white"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#D8A7B1] hover:text-[#4A2C2A] dark:hover:text-white cursor-pointer"
               >
                 Clear
               </button>
             )}
           </div>
-        </div>
+        </form>
 
         {/* Trending Careers Section Chips */}
         <div className="mt-6 flex flex-wrap justify-center items-center gap-2 text-xs px-2 select-none">
@@ -180,7 +195,13 @@ export default function Header({
           {trendingSearches.map((term) => (
             <button
               key={term}
-              onClick={() => setSearchQuery(term)}
+              type="button"
+              onClick={() => {
+                setSearchQuery(term);
+                if (onSearchSubmit) {
+                  onSearchSubmit(term);
+                }
+              }}
               className={`px-3 py-1.5 rounded-full border font-semibold transition-all duration-200 cursor-pointer ${
                 searchQuery.toLowerCase() === term.toLowerCase()
                   ? "bg-[#D8A7B1] text-white border-[#D8A7B1]"
